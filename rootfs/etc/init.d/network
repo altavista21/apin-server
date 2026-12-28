@@ -3,7 +3,9 @@
 INTERFACE="${APIN_NET_IFACE:-eth0}"
 
 has_ipv4() {
-  /bin/busybox ifconfig "$INTERFACE" 2>/dev/null | /bin/busybox grep -Eq 'inet addr:|inet '
+  OUTPUT="$(/bin/busybox ifconfig "$INTERFACE" 2>/dev/null)" || return 1
+  printf '%s\n' "$OUTPUT" | /bin/busybox grep -q 'UP' || return 1
+  printf '%s\n' "$OUTPUT" | /bin/busybox grep -Eq 'inet addr:|inet '
 }
 
 start() {
