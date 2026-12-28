@@ -45,6 +45,8 @@ make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" -j"$JOBS" bzImage
 
 make -C "$BUSYBOX_SRC" defconfig
 sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' "$BUSYBOX_SRC/.config"
+# BusyBox tc still references legacy CBQ UAPI definitions removed from newer host headers.
+sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' "$BUSYBOX_SRC/.config"
 make -C "$BUSYBOX_SRC" oldconfig </dev/null
 make -C "$BUSYBOX_SRC" -j"$JOBS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install
