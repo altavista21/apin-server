@@ -17,6 +17,25 @@ The project has a reproducible Linux kernel and BusyBox initramfs boot in QEMU. 
 - DHCP-provided default gateway and DNS resolver configuration.
 - Network commands: netctl status, netctl dhcp, and netctl down.
 - QEMU integration test for DHCP acquisition and interface shutdown.
+- Storage inventory for block devices and partitions through sysfs.
+- Filesystem and mounted-volume inspection.
+- Explicit filesystem mounting and unmounting with storctl.
+- Read-only mount mode using storctl mount DEVICE MOUNTPOINT FSTYPE ro.
+- QEMU integration test with a disposable ext4 disk image for device discovery, mount, and unmount.
+
+Storage management deliberately does not create partitions or format disks. Destructive disk operations are outside this milestone.
+
+## Storage commands
+
+- storctl list: list detected disks and partitions.
+- storctl filesystems: show kernel-supported filesystems.
+- storctl mounts: show mounted filesystems.
+- storctl usage: show filesystem capacity and usage.
+- storctl mount /dev/vda /mnt/data ext4: mount an ext4 filesystem.
+- storctl mount /dev/vdb1 /mnt/backup ext4 ro: mount ext4 read-only.
+- storctl umount /mnt/data: unmount a mounted filesystem.
+
+Supported filesystem types are ext4, vfat, and iso9660, subject to kernel support.
 
 The network manager currently targets wired Ethernet interfaces and DHCP. Static addressing, Wi-Fi, VLANs, and persistent network profiles are not implemented yet.
 

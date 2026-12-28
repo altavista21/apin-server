@@ -1,0 +1,48 @@
+#!/bin/busybox sh
+usage() {
+  echo "Usage: storctl list|filesystems|mounts|usage"
+  echo "       storctl mount DEVICE MOUNTPOINT FSTYPE [ro]"
+  echo "       storctl umount TARGET"
+}
+list_devices() {
+  printf '%-16s %-12s %s\n' "DEVICE" "SIZE" "TYPE"
+  for sysdev in /sys/block/*; do
+    [ -e "$sysdev/size" ] || continue
+    name="${sysdev##*/}"
+    sectors="$(/bin/busybox cat "$sysdev/size" 2>/dev/null)"
+    case "$sectors" in ''|*[!0-9]*) sectors=0 ;; esac
+    size_mb=$((sectors / 2048))
+    printf '%-16s %-12s %s\n' "/dev/$name" "${size_mb} MiB" "disk"
+    for partition in "$sysdev"/*; do
+      [ -f "$partition/partition" ] || continue
+      part_name="${partition##*/}"
+      part_sectors="$(/bin/busybox cat "$partition/size" 2>/dev/null)"
+      case "$part_sectors" in ''|*[!0-9]*) part_sectors=0 ;; esac
+      part_mb=$((part_sectors / 2048))
+      printf '%-16s %-12s %s\n' "/dev/$part_name" "${part_mb} MiB" "partition"
+    done
+  done
+}
+mount_device() {
+  device="$1"; target="$2"; filesystem="$3"; mode="${4:-rw}"
+  case "$device" in /dev/*) ;; *) echo "storctl: device must be under /dev."; return 2 ;; esac
+  case "$target" in /*) ;; *) echo "storctl: mountpoint must be an absolute path."; return 2 ;; esac
+  case "$filesystem" in ext4|vfat|iso9660) ;; *) echo "storctl: supported filesystems: ext4, vfat, iso9660."; return 2 ;; esac
+  case "$mode" in rw|ro) ;; *) echo "storctl: mount mode must be rw or ro."; return 2 ;; esac
+  [ -b "$device" ] || { echo "storctl: block device not found: $device"; return 1; }
+  /bin/busybox mkdir -p "$target" || return 1
+  if [ "$mode" = "ro" ]; then
+    /bin/busybox mount -t "$filesystem" -o ro "$device" "$target"
+  else
+    /bin/busybox mount -t "$filesystem" "$device" "$target"
+  fi
+}
+case "$1" in
+  list) [ "$#" -eq 1 ] || { usage; exit 2; }; list_devices ;;
+  filesystems) [ "$#" -eq 1 ] || { usage; exit 2; }; /bin/busybox cat /proc/filesystems ;;
+  mounts) [ "$#" -eq 1 ] || { usage; exit 2; }; /bin/busybox cat /proc/mounts ;;
+  usage) [ "$#" -eq 1 ] || { usage; exit 2; }; /bin/busybox df -h ;;
+  mount) [ "$#" -ge 4 ] && [ "$#" -le 5 ] || { usage; exit 2; }; mount_device "$2" "$3" "$4" "${5:-rw}" ;;
+  umount) [ "$#" -eq 2 ] || { usage; exit 2; }; /bin/busybox umount "$2" ;;
+  *) usage; exit 2 ;;
+esac

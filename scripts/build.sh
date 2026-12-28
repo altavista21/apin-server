@@ -60,6 +60,7 @@ install -D -m 0755 "$ROOT/rootfs/etc/init.d/S02network" "$ROOTFS/etc/init.d/S02n
 install -D -m 0755 "$ROOT/rootfs/etc/udhcpc.script" "$ROOTFS/etc/udhcpc.script"
 install -D -m 0755 "$ROOT/rootfs/sbin/service" "$ROOTFS/sbin/service"
 install -D -m 0755 "$ROOT/rootfs/sbin/netctl" "$ROOTFS/sbin/netctl"
+install -D -m 0755 "$ROOT/rootfs/sbin/storctl" "$ROOTFS/sbin/storctl"
 mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp"
 chmod 1777 "$ROOTFS/tmp"
 
