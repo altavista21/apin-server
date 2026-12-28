@@ -11,6 +11,12 @@ export PATH=/bin:/sbin
 /bin/busybox mount -t tmpfs tmpfs /run 2>/dev/null || true
 /bin/busybox mount -t tmpfs tmpfs /tmp 2>/dev/null || true
 
+# Use green as the default foreground color on ANSI-compatible terminals.
+GREEN="$(printf '\\033[32m')"
+RESET="$(printf '\\033[0m')"
+printf '%s' "$GREEN"
+export PS1="${GREEN}apin-server:\\w# ${RESET}${GREEN}"
+
 CMDLINE="$(cat /proc/cmdline 2>/dev/null)"
 case " $CMDLINE " in
   *" apin.ci=1 "*)
@@ -20,7 +26,8 @@ case " $CMDLINE " in
     /bin/busybox poweroff -f
     ;;
   *)
-    echo "Apin Server userspace is ready."
+    echo "Apin Server CLI is ready."
+    echo "Default terminal color: green."
     echo "Type 'help' to list available commands."
     exec /bin/busybox sh
     ;;
