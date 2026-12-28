@@ -1,0 +1,62 @@
+#!/bin/busybox sh
+
+PIDFILE=/run/apin-heartbeat.pid
+LOGFILE=/run/apin-heartbeat.log
+
+is_running() {
+  [ -s "$PIDFILE" ] || return 1
+  pid="$(cat "$PIDFILE" 2>/dev/null)"
+  case "$pid" in
+    ''|*[!0-9]*) return 1 ;;
+  esac
+  /bin/busybox kill -0 "$pid" 2>/dev/null
+}
+
+start() {
+  if is_running; then
+    echo "heartbeat is already running."
+    return 0
+  fi
+
+  /bin/busybox rm -f "$PIDFILE"
+  /bin/busybox mkdir -p /run
+  printf 'heartbeat service started\n' >> "$LOGFILE"
+  /bin/busybox sh -c '
+    while :; do
+      /bin/busybox sleep 30
+      printf "heartbeat: alive\n" >> /run/apin-heartbeat.log
+    done
+  ' </dev/null >/dev/null 2>&1 &
+  echo "$!" > "$PIDFILE"
+  echo "heartbeat started (pid $(cat "$PIDFILE"))."
+}
+
+stop() {
+  if ! is_running; then
+    /bin/busybox rm -f "$PIDFILE"
+    echo "heartbeat is not running."
+    return 0
+  fi
+
+  pid="$(cat "$PIDFILE")"
+  /bin/busybox kill "$pid" 2>/dev/null || true
+  /bin/busybox rm -f "$PIDFILE"
+  echo "heartbeat stopped."
+}
+
+status() {
+  if is_running; then
+    echo "heartbeat is running (pid $(cat "$PIDFILE"))."
+    return 0
+  fi
+  echo "heartbeat is stopped."
+  return 3
+}
+
+case "$1" in
+  start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  status) status ;;
+  *) echo "Usage: heartbeat {start|stop|restart|status}"; exit 2 ;;
+esac

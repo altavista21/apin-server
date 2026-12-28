@@ -52,6 +52,10 @@ make -C "$BUSYBOX_SRC" -j"$JOBS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install
 
 install -D -m 0755 "$ROOT/rootfs/init" "$ROOTFS/init"
+install -D -m 0755 "$ROOT/rootfs/etc/rcS" "$ROOTFS/etc/rcS"
+install -D -m 0755 "$ROOT/rootfs/etc/init.d/heartbeat" "$ROOTFS/etc/init.d/heartbeat"
+install -D -m 0755 "$ROOT/rootfs/etc/init.d/S01heartbeat" "$ROOTFS/etc/init.d/S01heartbeat"
+install -D -m 0755 "$ROOT/rootfs/sbin/service" "$ROOTFS/sbin/service"
 mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp"
 chmod 1777 "$ROOTFS/tmp"
 

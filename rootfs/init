@@ -11,16 +11,32 @@ export PATH=/bin:/sbin
 /bin/busybox mount -t tmpfs tmpfs /run 2>/dev/null || true
 /bin/busybox mount -t tmpfs tmpfs /tmp 2>/dev/null || true
 
-# Use green as the default foreground color on ANSI-compatible terminals.
-GREEN="$(printf '\\033[32m')"
-RESET="$(printf '\\033[0m')"
+GREEN="$(printf '\033[32m')"
+RESET="$(printf '\033[0m')"
 printf '%s' "$GREEN"
-export PS1="${GREEN}apin-server:\\w# ${RESET}${GREEN}"
+export PS1="${GREEN}apin-server:\w# ${RESET}${GREEN}"
+
+if [ -x /etc/rcS ]; then
+  /etc/rcS
+fi
 
 CMDLINE="$(cat /proc/cmdline 2>/dev/null)"
 case " $CMDLINE " in
   *" apin.ci=1 "*)
     echo "APIN_SERVER_BOOT_OK"
+    if /sbin/service heartbeat status >/dev/null 2>&1 && [ -s /run/apin-heartbeat.log ]; then
+      echo "APIN_SERVER_SERVICE_START_OK"
+    else
+      echo "APIN_SERVER_SERVICE_START_FAILED"
+      /bin/busybox poweroff -f
+    fi
+    /sbin/service heartbeat stop
+    if ! /sbin/service heartbeat status >/dev/null 2>&1; then
+      echo "APIN_SERVER_SERVICE_STOP_OK"
+    else
+      echo "APIN_SERVER_SERVICE_STOP_FAILED"
+      /bin/busybox poweroff -f
+    fi
     /bin/busybox sh -c 'echo APIN_SERVER_SHELL_OK'
     echo "APIN_SERVER_CI_SHUTDOWN"
     /bin/busybox poweroff -f
@@ -28,6 +44,7 @@ case " $CMDLINE " in
   *)
     echo "Apin Server CLI is ready."
     echo "Default terminal color: green."
+    echo "Service manager: service <name> <start|stop|restart|status>."
     echo "Type 'help' to list available commands."
     exec /bin/busybox sh
     ;;

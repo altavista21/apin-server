@@ -1,0 +1,11 @@
+#!/bin/busybox sh
+
+export PATH=/bin:/sbin
+echo "Starting Apin Server services..."
+
+for service_script in /etc/init.d/S??*; do
+  [ -x "$service_script" ] || continue
+  "$service_script" start
+done
+
+echo "Apin Server service startup complete."

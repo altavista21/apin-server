@@ -26,21 +26,21 @@ status=$?
 set -e
 
 cat "$LOG"
-if ! grep -q "APIN_SERVER_BOOT_OK" "$LOG"; then
-  echo "QEMU did not reach the Apin Server init milestone."
-  exit 1
-fi
-if ! grep -q "APIN_SERVER_SHELL_OK" "$LOG"; then
-  echo "BusyBox shell smoke test did not pass."
-  exit 1
-fi
-if ! grep -q "APIN_SERVER_CI_SHUTDOWN" "$LOG"; then
-  echo "Init did not reach the clean CI shutdown path."
-  exit 1
-fi
+for marker in \
+  APIN_SERVER_BOOT_OK \
+  APIN_SERVER_SERVICE_START_OK \
+  APIN_SERVER_SERVICE_STOP_OK \
+  APIN_SERVER_SHELL_OK \
+  APIN_SERVER_CI_SHUTDOWN; do
+  if ! grep -q "$marker" "$LOG"; then
+    echo "QEMU boot test did not reach required marker: $marker"
+    exit 1
+  fi
+done
+
 if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then
   echo "QEMU exited unexpectedly with status $status."
   exit "$status"
 fi
 
-echo "QEMU boot test: PASS"
+echo "QEMU boot and service lifecycle test: PASS"
