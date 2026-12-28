@@ -21,6 +21,8 @@ timeout --signal=TERM 60s "$QEMU" \
   -display none \
   -serial stdio \
   -monitor none \
+  -netdev user,id=net0 \
+  -device virtio-net-pci,netdev=net0 \
   -no-reboot >"$LOG" 2>&1
 status=$?
 set -e
@@ -29,11 +31,13 @@ cat "$LOG"
 for marker in \
   APIN_SERVER_BOOT_OK \
   APIN_SERVER_SERVICE_START_OK \
+  APIN_SERVER_NETWORK_DHCP_OK \
+  APIN_SERVER_NETWORK_STOP_OK \
   APIN_SERVER_SERVICE_STOP_OK \
   APIN_SERVER_SHELL_OK \
   APIN_SERVER_CI_SHUTDOWN; do
   if ! grep -q "$marker" "$LOG"; then
-    echo "QEMU boot test did not reach required marker: $marker"
+    echo "QEMU network boot test did not reach required marker: $marker"
     exit 1
   fi
 done
@@ -43,4 +47,4 @@ if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then
   exit "$status"
 fi
 
-echo "QEMU boot and service lifecycle test: PASS"
+echo "QEMU boot, service, and DHCP network test: PASS"

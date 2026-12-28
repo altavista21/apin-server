@@ -1,0 +1,28 @@
+#!/bin/busybox sh
+
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  echo "Usage: netctl <status|dhcp|down> [interface]"
+  exit 2
+fi
+
+action="$1"
+if [ "$#" -eq 2 ]; then
+  case "$2" in
+    ''|*[!a-zA-Z0-9_.:-]*)
+      echo "Invalid interface name: $2"
+      exit 2
+      ;;
+  esac
+  APIN_NET_IFACE="$2"
+fi
+export APIN_NET_IFACE
+
+case "$action" in
+  status) exec /etc/init.d/network status ;;
+  dhcp) exec /etc/init.d/network start ;;
+  down) exec /etc/init.d/network stop ;;
+  *)
+    echo "Usage: netctl <status|dhcp|down> [interface]"
+    exit 2
+    ;;
+esac

@@ -45,8 +45,8 @@ make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" -j"$JOBS" bzImage
 
 make -C "$BUSYBOX_SRC" defconfig
 sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' "$BUSYBOX_SRC/.config"
-# BusyBox tc still references legacy CBQ UAPI definitions removed from newer host headers.
 sed -i 's/^CONFIG_TC=y/# CONFIG_TC is not set/' "$BUSYBOX_SRC/.config"
+sed -i -E 's/^# (CONFIG_IFCONFIG|CONFIG_ROUTE|CONFIG_UDHCPC|CONFIG_NSLOOKUP) is not set/\1=y/' "$BUSYBOX_SRC/.config"
 make -C "$BUSYBOX_SRC" oldconfig </dev/null
 make -C "$BUSYBOX_SRC" -j"$JOBS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install
@@ -55,7 +55,11 @@ install -D -m 0755 "$ROOT/rootfs/init" "$ROOTFS/init"
 install -D -m 0755 "$ROOT/rootfs/etc/rcS" "$ROOTFS/etc/rcS"
 install -D -m 0755 "$ROOT/rootfs/etc/init.d/heartbeat" "$ROOTFS/etc/init.d/heartbeat"
 install -D -m 0755 "$ROOT/rootfs/etc/init.d/S01heartbeat" "$ROOTFS/etc/init.d/S01heartbeat"
+install -D -m 0755 "$ROOT/rootfs/etc/init.d/network" "$ROOTFS/etc/init.d/network"
+install -D -m 0755 "$ROOT/rootfs/etc/init.d/S02network" "$ROOTFS/etc/init.d/S02network"
+install -D -m 0755 "$ROOT/rootfs/etc/udhcpc.script" "$ROOTFS/etc/udhcpc.script"
 install -D -m 0755 "$ROOT/rootfs/sbin/service" "$ROOTFS/sbin/service"
+install -D -m 0755 "$ROOT/rootfs/sbin/netctl" "$ROOTFS/sbin/netctl"
 mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp"
 chmod 1777 "$ROOTFS/tmp"
 

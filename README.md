@@ -12,11 +12,13 @@ The project has a reproducible Linux kernel and BusyBox initramfs boot in QEMU. 
 - Static BusyBox userspace in a compressed initramfs.
 - Custom /init startup and Apin Server identity.
 - Green default terminal foreground and shell prompt.
-- Basic boot-time service startup through /etc/rcS.
-- A service command supporting start, stop, restart, and status.
-- A small heartbeat service used to verify service lifecycle in QEMU.
+- Boot-time service startup and basic service lifecycle commands.
+- Ethernet interface activation and DHCP IPv4 configuration.
+- DHCP-provided default gateway and DNS resolver configuration.
+- Network commands: netctl status, netctl dhcp, and netctl down.
+- QEMU integration test for DHCP acquisition and interface shutdown.
 
-The current service manager is an early userspace implementation. It is not yet a production-grade supervisor and does not provide dependency ordering, crash restart policies, or persistent service logs.
+The network manager currently targets wired Ethernet interfaces and DHCP. Static addressing, Wi-Fi, VLANs, and persistent network profiles are not implemented yet.
 
 ## Build requirements
 

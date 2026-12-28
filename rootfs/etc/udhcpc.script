@@ -1,0 +1,25 @@
+#!/bin/busybox sh
+
+case "$1" in
+  deconfig)
+    /bin/busybox ifconfig "$interface" 0.0.0.0
+    ;;
+  bound|renew)
+    /bin/busybox ifconfig "$interface" "$ip" netmask "${subnet:-255.255.255.0}" up
+    /bin/busybox route del default dev "$interface" 2>/dev/null || true
+    if [ -n "$router" ]; then
+      set -- $router
+      /bin/busybox route add default gw "$1" dev "$interface"
+    fi
+    /bin/busybox mkdir -p /etc
+    : > /etc/resolv.conf
+    for dns_server in $dns; do
+      echo "nameserver $dns_server" >> /etc/resolv.conf
+    done
+    if [ -n "$domain" ]; then
+      echo "search $domain" >> /etc/resolv.conf
+    fi
+    ;;
+esac
+
+exit 0

@@ -30,6 +30,19 @@ case " $CMDLINE " in
       echo "APIN_SERVER_SERVICE_START_FAILED"
       /bin/busybox poweroff -f
     fi
+    if /sbin/service network status >/dev/null 2>&1 && [ -s /etc/resolv.conf ]; then
+      echo "APIN_SERVER_NETWORK_DHCP_OK"
+    else
+      echo "APIN_SERVER_NETWORK_DHCP_FAILED"
+      /bin/busybox poweroff -f
+    fi
+    /sbin/service network stop
+    if ! /sbin/service network status >/dev/null 2>&1; then
+      echo "APIN_SERVER_NETWORK_STOP_OK"
+    else
+      echo "APIN_SERVER_NETWORK_STOP_FAILED"
+      /bin/busybox poweroff -f
+    fi
     /sbin/service heartbeat stop
     if ! /sbin/service heartbeat status >/dev/null 2>&1; then
       echo "APIN_SERVER_SERVICE_STOP_OK"
@@ -45,6 +58,7 @@ case " $CMDLINE " in
     echo "Apin Server CLI is ready."
     echo "Default terminal color: green."
     echo "Service manager: service <name> <start|stop|restart|status>."
+    echo "Network manager: netctl <status|dhcp|down> [interface]."
     echo "Type 'help' to list available commands."
     exec /bin/busybox sh
     ;;
