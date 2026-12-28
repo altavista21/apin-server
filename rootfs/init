@@ -90,6 +90,34 @@ case " $CMDLINE " in
       echo "APIN_SERVER_PACKAGE_REMOVE_FAILED"
       /bin/busybox poweroff -f
     fi
+
+    echo "APIN_SERVER_ACCOUNT_DIAGNOSTICS_BEGIN"
+    echo "Account applets:"
+    /bin/busybox --list | /bin/busybox grep -E '^(adduser|addgroup|passwd|su|id)$' || true
+    echo "Account database permissions:"
+    /bin/busybox ls -l /etc/passwd /etc/group /etc/shadow
+    echo "Initial account database:"
+    /bin/busybox cat /etc/passwd
+    /bin/busybox cat /etc/group
+    echo "Testing adduser:"
+    /bin/busybox adduser -D -H -s /bin/sh apintest
+    adduser_status=$?
+    echo "APIN_SERVER_ADDUSER_EXIT=$adduser_status"
+    echo "Testing id:"
+    /bin/busybox id apintest
+    id_status=$?
+    echo "APIN_SERVER_ID_EXIT=$id_status"
+    echo "Testing passwd entry:"
+    /bin/busybox grep '^apintest:' /etc/passwd || true
+    echo "Testing group entry:"
+    /bin/busybox grep '^apintest:' /etc/group || true
+    echo "Testing password lock:"
+    /bin/busybox passwd -l apintest
+    passwd_status=$?
+    echo "APIN_SERVER_PASSWD_EXIT=$passwd_status"
+    /bin/busybox grep '^apintest:' /etc/shadow || true
+    echo "APIN_SERVER_ACCOUNT_DIAGNOSTICS_END"
+
     /sbin/service heartbeat stop
     if ! /sbin/service heartbeat status >/dev/null 2>&1; then
       echo "APIN_SERVER_SERVICE_STOP_OK"
