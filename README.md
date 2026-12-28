@@ -22,10 +22,13 @@ The project has a reproducible Linux kernel and BusyBox initramfs boot in QEMU. 
 - Explicit filesystem mounting and unmounting with storctl.
 - Read-only mount mode using storctl mount DEVICE MOUNTPOINT FSTYPE ro.
 - QEMU integration test with a disposable ext4 disk image for device discovery, mount, and unmount.
+- Initial local package manager with install, list, info, and remove commands.
+- Package archive path validation and refusal to overwrite existing files.
+- QEMU integration test that installs, queries, and removes a test package.
 
 Storage management deliberately does not create partitions or format disks. Destructive disk operations are outside this milestone.
 
-## Storage commands
+## Package commands\n\n- pkgctl list: list installed packages.\n- pkgctl info NAME: show installed package metadata.\n- pkgctl install PACKAGE.apkg: install a local Apin package archive.\n- pkgctl remove NAME: remove a package and its recorded files.\n\nPackages use a gzip-compressed tar archive containing a manifest and a payload/ directory. The initial package manager is local-only: repository synchronization, dependency resolution, cryptographic signatures, and rollback are not implemented. Install only packages from sources you trust.\n\n## Storage commands
 
 - storctl list: list detected disks and partitions.
 - storctl filesystems: show kernel-supported filesystems.

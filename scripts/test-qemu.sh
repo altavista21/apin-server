@@ -42,6 +42,10 @@ for marker in \
   APIN_SERVER_STORAGE_DEVICE_OK \
   APIN_SERVER_STORAGE_MOUNT_OK \
   APIN_SERVER_STORAGE_UNMOUNT_OK \
+  APIN_SERVER_PACKAGE_INSTALL_OK \
+  APIN_SERVER_PACKAGE_LIST_OK \
+  APIN_SERVER_PACKAGE_INFO_OK \
+  APIN_SERVER_PACKAGE_REMOVE_OK \
   APIN_SERVER_SERVICE_STOP_OK \
   APIN_SERVER_SHELL_OK \
   APIN_SERVER_CI_SHUTDOWN; do
@@ -56,4 +60,4 @@ if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then
   exit "$status"
 fi
 
-echo "QEMU boot, services, DHCP, and storage integration test: PASS"
+echo "QEMU boot, services, DHCP, storage, and package manager integration test: PASS"

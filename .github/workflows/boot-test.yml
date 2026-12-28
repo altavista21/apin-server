@@ -25,7 +25,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y             bc bison build-essential coreutils cpio e2fsprogs flex gcc make             libelf-dev libssl-dev perl python3 qemu-system-x86             wget xz-utils
+          sudo apt-get install -y             bc bison build-essential cpio flex gcc make             libelf-dev libssl-dev perl python3 qemu-system-x86             wget xz-utils
 
       - name: Build kernel and initramfs
         run: make build

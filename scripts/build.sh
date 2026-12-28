@@ -61,6 +61,18 @@ install -D -m 0755 "$ROOT/rootfs/etc/udhcpc.script" "$ROOTFS/etc/udhcpc.script"
 install -D -m 0755 "$ROOT/rootfs/sbin/service" "$ROOTFS/sbin/service"
 install -D -m 0755 "$ROOT/rootfs/sbin/netctl" "$ROOTFS/sbin/netctl"
 install -D -m 0755 "$ROOT/rootfs/sbin/storctl" "$ROOTFS/sbin/storctl"
+install -D -m 0755 "$ROOT/rootfs/sbin/pkgctl" "$ROOTFS/sbin/pkgctl"
+mkdir -p "$ROOTFS/var/cache/apin-pkg" "$ROOTFS/var/lib/apin-pkg/installed"
+PACKAGE_DIR="$BUILD_DIR/package-hello"
+rm -rf "$PACKAGE_DIR"
+mkdir -p "$PACKAGE_DIR/payload/usr/share/apin-pkg"
+cat > "$PACKAGE_DIR/manifest" <<'EOF'
+NAME=hello
+VERSION=1.0
+DESCRIPTION=Apin Server package manager test
+EOF
+printf '%s\n' 'Hello from the Apin Server package manager.' > "$PACKAGE_DIR/payload/usr/share/apin-pkg/hello.txt"
+tar -czf "$ROOTFS/var/cache/apin-pkg/hello-1.0.apkg" -C "$PACKAGE_DIR" manifest payload
 mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp"
 chmod 1777 "$ROOTFS/tmp"
 

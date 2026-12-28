@@ -66,6 +66,54 @@ case " $CMDLINE " in
       echo "APIN_SERVER_STORAGE_UNMOUNT_FAILED"
       /bin/busybox poweroff -f
     fi
+    if /sbin/pkgctl install /var/cache/apin-pkg/hello-1.0.apkg && /bin/busybox grep -q 'Hello from the Apin Server package manager.' /usr/share/apin-pkg/hello.txt; then
+      echo "APIN_SERVER_PACKAGE_INSTALL_OK"
+    else
+      echo "APIN_SERVER_PACKAGE_INSTALL_FAILED"
+      /bin/busybox poweroff -f
+    fi
+    if /sbin/pkgctl list | /bin/busybox grep -q '^hello[[:space:]]'; then
+      echo "APIN_SERVER_PACKAGE_LIST_OK"
+    else
+      echo "APIN_SERVER_PACKAGE_LIST_FAILED"
+      /bin/busybox poweroff -f
+    fi
+    if /sbin/pkgctl info hello | /bin/busybox grep -q '^VERSION=1.0
+    if ! /sbin/service heartbeat status >/dev/null 2>&1; then
+      echo "APIN_SERVER_SERVICE_STOP_OK"
+    else
+      echo "APIN_SERVER_SERVICE_STOP_FAILED"
+      /bin/busybox poweroff -f
+    fi
+    /bin/busybox sh -c 'echo APIN_SERVER_SHELL_OK'
+    echo "APIN_SERVER_CI_SHUTDOWN"
+    /bin/busybox poweroff -f
+    ;;
+  *)
+    echo "Apin Server CLI is ready."
+    echo "Default terminal color: green."
+    echo "Service manager: service <name> <start|stop|restart|status>."
+    echo "Network manager: netctl <status|dhcp|down> [interface]."
+    echo "Storage manager: storctl <list|filesystems|mounts|usage|mount|umount>."
+    echo "Package manager: pkgctl <list|info|install|remove>."
+    echo "Type 'help' to list available commands."
+    exec /bin/busybox sh
+    ;;
+esac
+
+exec /bin/busybox sh
+; then
+      echo "APIN_SERVER_PACKAGE_INFO_OK"
+    else
+      echo "APIN_SERVER_PACKAGE_INFO_FAILED"
+      /bin/busybox poweroff -f
+    fi
+    if /sbin/pkgctl remove hello && [ ! -e /usr/share/apin-pkg/hello.txt ]; then
+      echo "APIN_SERVER_PACKAGE_REMOVE_OK"
+    else
+      echo "APIN_SERVER_PACKAGE_REMOVE_FAILED"
+      /bin/busybox poweroff -f
+    fi
     /sbin/service heartbeat stop
     if ! /sbin/service heartbeat status >/dev/null 2>&1; then
       echo "APIN_SERVER_SERVICE_STOP_OK"
