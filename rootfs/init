@@ -91,32 +91,38 @@ case " $CMDLINE " in
       /bin/busybox poweroff -f
     fi
 
-    echo "APIN_SERVER_ACCOUNT_DIAGNOSTICS_BEGIN"
-    echo "Account applets:"
-    /bin/busybox --list | /bin/busybox grep -E '^(adduser|addgroup|passwd|su|id)$' || true
-    echo "Account database permissions:"
-    /bin/busybox ls -l /etc/passwd /etc/group /etc/shadow
-    echo "Initial account database:"
-    /bin/busybox cat /etc/passwd
-    /bin/busybox cat /etc/group
-    echo "Testing adduser:"
-    /bin/busybox adduser -D -H -s /bin/sh apintest
-    adduser_status=$?
-    echo "APIN_SERVER_ADDUSER_EXIT=$adduser_status"
-    echo "Testing id:"
-    /bin/busybox id apintest
-    id_status=$?
-    echo "APIN_SERVER_ID_EXIT=$id_status"
-    echo "Testing passwd entry:"
-    /bin/busybox grep '^apintest:' /etc/passwd || true
-    echo "Testing group entry:"
-    /bin/busybox grep '^apintest:' /etc/group || true
-    echo "Testing password lock:"
-    /bin/busybox passwd -l apintest
-    passwd_status=$?
-    echo "APIN_SERVER_PASSWD_EXIT=$passwd_status"
-    /bin/busybox grep '^apintest:' /etc/shadow || true
-    echo "APIN_SERVER_ACCOUNT_DIAGNOSTICS_END"
+    echo "APIN_SERVER_ACCOUNT_TEST_BEGIN"
+    if /bin/busybox adduser -D -H -s /bin/sh apintest &&
+       /bin/busybox id apintest >/dev/null 2>&1 &&
+       /bin/busybox grep -q '^apintest:x:[1-9][0-9]*:' /etc/passwd &&
+       /bin/busybox grep -q '^apintest:!' /etc/shadow; then
+      echo "APIN_SERVER_ACCOUNT_CREATE_OK"
+    else
+      echo "APIN_SERVER_ACCOUNT_CREATE_FAILED"
+      /bin/busybox poweroff -f
+    fi
+
+    if /bin/busybox addgroup -g 1000 apintest &&
+       /bin/busybox grep -q '^apintest:x:1000:' /etc/group; then
+      echo "APIN_SERVER_ACCOUNT_GROUP_OK"
+    else
+      echo "APIN_SERVER_ACCOUNT_GROUP_FAILED"
+      /bin/busybox poweroff -f
+    fi
+
+    if /bin/busybox passwd -l apintest >/run/apin-passwd-lock.log 2>&1 ||
+       /bin/busybox grep -q '^apintest:!' /etc/shadow; then
+      if /bin/busybox grep -q '^apintest:!' /etc/shadow; then
+        echo "APIN_SERVER_ACCOUNT_PASSWORD_LOCK_OK"
+      else
+        echo "APIN_SERVER_ACCOUNT_PASSWORD_LOCK_FAILED"
+        /bin/busybox poweroff -f
+      fi
+    else
+      echo "APIN_SERVER_ACCOUNT_PASSWORD_LOCK_FAILED"
+      /bin/busybox cat /run/apin-passwd-lock.log
+      /bin/busybox poweroff -f
+    fi
 
     /sbin/service heartbeat stop
     if ! /sbin/service heartbeat status >/dev/null 2>&1; then
