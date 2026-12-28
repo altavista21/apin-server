@@ -35,7 +35,11 @@ KERNEL_SRC="$SRC/linux-${KERNEL_VERSION}"
 BUSYBOX_SRC="$SRC/busybox-${BUSYBOX_VERSION}"
 
 make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" x86_64_defconfig
-"$KERNEL_SRC/scripts/kconfig/merge_config.sh" -O "$BUILD_DIR/kernel" "$BUILD_DIR/kernel/.config" "$ROOT/config/kernel.fragment"
+(
+  cd "$KERNEL_SRC"
+  ./scripts/kconfig/merge_config.sh -O "$BUILD_DIR/kernel" \
+    "$BUILD_DIR/kernel/.config" "$ROOT/config/kernel.fragment"
+)
 make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" olddefconfig
 make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" -j"$JOBS" bzImage
 
