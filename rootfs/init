@@ -1,0 +1,29 @@
+#!/bin/busybox sh
+
+export PATH=/bin:/sbin
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+/bin/busybox mount -t devpts devpts /dev/pts 2>/dev/null || true
+
+/bin/busybox hostname apin-server
+/bin/busybox mkdir -p /run /tmp
+/bin/busybox mount -t tmpfs tmpfs /run 2>/dev/null || true
+/bin/busybox mount -t tmpfs tmpfs /tmp 2>/dev/null || true
+
+CMDLINE="$(cat /proc/cmdline 2>/dev/null)"
+case " $CMDLINE " in
+  *" apin.ci=1 "*)
+    echo "APIN_SERVER_BOOT_OK"
+    /bin/busybox sh -c 'echo APIN_SERVER_SHELL_OK'
+    echo "APIN_SERVER_CI_SHUTDOWN"
+    /bin/busybox poweroff -f
+    ;;
+  *)
+    echo "Apin Server userspace is ready."
+    echo "Type 'help' to list available commands."
+    exec /bin/busybox sh
+    ;;
+esac
+
+exec /bin/busybox sh

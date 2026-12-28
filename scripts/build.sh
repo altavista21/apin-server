@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="${ROOT}/build"
+DOWNLOADS="${BUILD_DIR}/downloads"
+SRC="${BUILD_DIR}/src"
+ROOTFS="${BUILD_DIR}/rootfs"
+
+KERNEL_VERSION="${KERNEL_VERSION:-6.18.71}"
+BUSYBOX_VERSION="${BUSYBOX_VERSION:-1.37.0}"
+JOBS="${JOBS:-2}"
+
+mkdir -p "$DOWNLOADS" "$SRC" "$ROOTFS"/{bin,sbin,etc,proc,sys,dev,dev/pts,run,tmp}
+
+fetch() {
+  local url="$1" output="$2"
+  if [[ ! -s "$output" ]]; then
+    echo "Downloading $(basename "$output")"
+    wget --https-only --tries=3 --timeout=30 -O "$output" "$url"
+  fi
+}
+
+fetch "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${KERNEL_VERSION}.tar.xz" "$DOWNLOADS/linux-${KERNEL_VERSION}.tar.xz"
+fetch "https://busybox.net/downloads/busybox-${BUSYBOX_VERSION}.tar.bz2" "$DOWNLOADS/busybox-${BUSYBOX_VERSION}.tar.bz2"
+
+if [[ ! -d "$SRC/linux-${KERNEL_VERSION}" ]]; then
+  tar -xf "$DOWNLOADS/linux-${KERNEL_VERSION}.tar.xz" -C "$SRC"
+fi
+if [[ ! -d "$SRC/busybox-${BUSYBOX_VERSION}" ]]; then
+  tar -xf "$DOWNLOADS/busybox-${BUSYBOX_VERSION}.tar.bz2" -C "$SRC"
+fi
+
+KERNEL_SRC="$SRC/linux-${KERNEL_VERSION}"
+BUSYBOX_SRC="$SRC/busybox-${BUSYBOX_VERSION}"
+
+make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" x86_64_defconfig
+"$KERNEL_SRC/scripts/kconfig/merge_config.sh" -O "$BUILD_DIR/kernel" "$BUILD_DIR/kernel/.config" "$ROOT/config/kernel.fragment"
+make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" olddefconfig
+make -C "$KERNEL_SRC" O="$BUILD_DIR/kernel" -j"$JOBS" bzImage
+
+make -C "$BUSYBOX_SRC" defconfig
+sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' "$BUSYBOX_SRC/.config"
+make -C "$BUSYBOX_SRC" oldconfig </dev/null
+make -C "$BUSYBOX_SRC" -j"$JOBS"
+make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install
+
+install -D -m 0755 "$ROOT/rootfs/init" "$ROOTFS/init"
+mkdir -p "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp"
+chmod 1777 "$ROOTFS/tmp"
+
+(
+  cd "$ROOTFS"
+  find . -print0 | cpio --null -ov --format=newc 2>"$BUILD_DIR/initramfs-cpio.log" | gzip -9 > "$BUILD_DIR/initramfs.cpio.gz"
+)
+cp "$BUILD_DIR/kernel/arch/x86/boot/bzImage" "$BUILD_DIR/bzImage"
+
+echo "Build complete:"
+echo "  Kernel:   $BUILD_DIR/bzImage"
+echo "  Initramfs:$BUILD_DIR/initramfs.cpio.gz"
