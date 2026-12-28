@@ -74,7 +74,7 @@ install_package() {
     /bin/busybox rm -rf "$tmp"
     return 1
   }
-  case "$version$description" in *[!a-zA-Z0-9._+,:/-]*)
+  case "$version$description" in *[!a-zA-Z0-9._+,:/ -]*)
     echo "pkgctl: invalid manifest characters."
     /bin/busybox rm -rf "$tmp"
     return 1
