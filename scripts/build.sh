@@ -52,6 +52,9 @@ make -C "$BUSYBOX_SRC" -j"$JOBS"
 make -C "$BUSYBOX_SRC" CONFIG_PREFIX="$ROOTFS" install
 
 install -D -m 0755 "$ROOT/rootfs/init" "$ROOTFS/init"
+install -D -m 0644 "$ROOT/rootfs/etc/passwd" "$ROOTFS/etc/passwd"
+install -D -m 0644 "$ROOT/rootfs/etc/group" "$ROOTFS/etc/group"
+install -D -m 0600 "$ROOT/rootfs/etc/shadow" "$ROOTFS/etc/shadow"
 install -D -m 0755 "$ROOT/rootfs/etc/rcS" "$ROOTFS/etc/rcS"
 install -D -m 0755 "$ROOT/rootfs/etc/init.d/heartbeat" "$ROOTFS/etc/init.d/heartbeat"
 install -D -m 0755 "$ROOT/rootfs/etc/init.d/S01heartbeat" "$ROOTFS/etc/init.d/S01heartbeat"

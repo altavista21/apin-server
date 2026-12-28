@@ -24,6 +24,17 @@ CMDLINE="$(cat /proc/cmdline 2>/dev/null)"
 case " $CMDLINE " in
   *" apin.ci=1 "*)
     echo "APIN_SERVER_BOOT_OK"
+    if /bin/busybox adduser -D -H -s /bin/sh apintest && /bin/busybox id apintest >/dev/null 2>&1 && /bin/busybox grep -q '^apintest:x:[1-9][0-9]*:' /etc/passwd; then
+      if /bin/busybox passwd -l apintest >/dev/null 2>&1 && /bin/busybox grep -q '^apintest:!' /etc/shadow && /bin/busybox grep -q '^root:!' /etc/shadow; then
+        echo "APIN_SERVER_USER_ACCOUNT_OK"
+      else
+        echo "APIN_SERVER_USER_ACCOUNT_FAILED"
+        /bin/busybox poweroff -f
+      fi
+    else
+      echo "APIN_SERVER_USER_ACCOUNT_FAILED"
+      /bin/busybox poweroff -f
+    fi
     if /sbin/service heartbeat status >/dev/null 2>&1 && [ -s /run/apin-heartbeat.log ]; then
       echo "APIN_SERVER_SERVICE_START_OK"
     else
@@ -108,6 +119,7 @@ case " $CMDLINE " in
     echo "Network manager: netctl <status|dhcp|down> [interface]."
     echo "Storage manager: storctl <list|filesystems|mounts|usage|mount|umount>."
     echo "Package manager: pkgctl <list|info|install|remove>."
+    echo "User accounts: adduser, addgroup, passwd, id, and su."
     echo "Type 'help' to list available commands."
     exec /bin/busybox sh
     ;;

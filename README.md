@@ -42,6 +42,12 @@ Supported filesystem types are ext4, vfat, and iso9660, subject to kernel suppor
 
 The network manager currently targets wired Ethernet interfaces and DHCP. Static addressing, Wi-Fi, VLANs, and persistent network profiles are not implemented yet.
 
+## User and account management
+
+The initial account database includes a locked `root` password and a non-login `nobody` account. Account files are installed with restrictive permissions for `/etc/shadow`.
+
+BusyBox provides the initial account commands: `adduser`, `addgroup`, `passwd`, `id`, and `su`. The QEMU integration test creates a temporary test account and verifies that its password is locked. No default user password is configured. The serial-console development shell still starts as root; remote login is not enabled in this milestone.
+
 ## Build requirements
 
 A Linux build host with make, GCC, binutils, bc, bison, flex, libelf-dev, libssl-dev, cpio, gzip, wget, and QEMU (qemu-system-x86) is required.
